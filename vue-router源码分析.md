@@ -1,6 +1,5 @@
 [@hammer](https://github.com/hammer110)
  > 现在网上vue-router源码分析的文章已经很多啦，为什么要写这一篇文章，主要是为了加深印象，毕竟别人的总归是别人的
- > vue-router是基于flow开发的
  
 #### Vue.use(vueRouter)
 这个阶段大致做了3件事
