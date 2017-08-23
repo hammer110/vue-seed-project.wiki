@@ -1,4 +1,3 @@
-### vuex 源码解析
 @hammer110
 > vuex是vue全家桶中的一员，负责管理全局状态, 本文会从，action, dispatch, mutation等几个方面去分
 > 具体的vuex使用方法，不在本文分析范围内
