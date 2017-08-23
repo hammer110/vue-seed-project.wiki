@@ -1,6 +1,5 @@
 @hammer110
-> vuex是vue全家桶中的一员，负责管理全局状态, 本文会从，action, dispatch, mutation等几个方面去分
-> 具体的vuex使用方法，不在本文分析范围内
+> 对vuex源码进行了一个简单的梳理
 
 #### store初始化的过程
 1. Vue.use(Vuex)
@@ -18,7 +17,7 @@ if (options.store) {
 }
 </pre>
 
-2.&nbsp;new 一个Vuex.store的实例对象, 传入一下配置参数
+2.&nbsp;new 一个Vuex.store的实例对象, 传入配置参数
 
 ```
 const debug = process.env.NODE_ENV !== 'production'
@@ -41,7 +40,7 @@ const store = new Vuex.Store({
 <pre>
 function installModule (store, rootState, path, module, hot) {
   const isRoot = !path.length
-  // 添加 namespaced: true 的方式使其成为命名空间模块。当模块被注册后，
+  // 当namespaced=true 的时候，其便成为命名空间模块。当模块被注册后，
   // 它的所有 getter、action 及 mutation 都会自动根据模块注册的路径调整命名
   const namespace = store._modules.getNamespace(path)
 
@@ -58,7 +57,8 @@ function installModule (store, rootState, path, module, hot) {
       Vue.set(parentState, moduleName, module.state)
     })
   }
-// 如果namespace是‘’，那么makeLocalContext返回store原型上挂载的对应的dispatch, commit，然后利用defineProperties，监听getter和state的改变
+// 如果namespace是‘’，那么makeLocalContext返回store原型上挂载的对应的dispatch, commit，
+// 然后利用defineProperties，监听getter和state的改变
   const local = module.context = makeLocalContext(store, namespace, path)
 // 循环注册mutations
   module.forEachMutation((mutation, key) => {
@@ -136,12 +136,11 @@ handler代表的是你定义的action函数，第一个参数是在注册的时�
 6.getters是怎么注册的
 
 调用getters的方法目前有两种方式：
-1).直接通过store.getters，这种方式在vuex里面是怎么运作的
+1).直接通过store.getters
 
 <pre>
 function resetStoreVM (store, state, hot) {
   const oldVm = store._vm
-
   // bind store public getters
   store.getters = {}
   // _wrappedGetters是配置的所有getters
@@ -213,10 +212,34 @@ export const mapGetters = normalizeNamespace((namespace, getters) => {
   return res
 })
 </pre>
+
 其实本质上也是借助于this.$store.getters方法，返回对应的函数回去，动态计算属性会执行这个函数，然后return回去对应的state
 
 
-7.vuex插件
+7.dispatch
+
+```
+dispatch (_type, _payload) {
+    // check object-style dispatch
+    const {
+      type,
+      payload
+    } = unifyObjectStyle(_type, _payload)
+
+    const entry = this._actions[type]
+    if (!entry) {
+      console.error(`[vuex] unknown action type: ${type}`)
+      return
+    }
+    return entry.length > 1
+      ? Promise.all(entry.map(handler => handler(payload)))
+      : entry[0](payload)
+  }
+```
+同一个type对应1个函数的时候直接执行，把payload参数传进去。当对应两个或者以上的函数时，是用的promise.all方法进行调用的
+
+
+8.vuex插件
 
 合并devtool和自定义插件，然后循环调用，把this(store)传入插件内
 
