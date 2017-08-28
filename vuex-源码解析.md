@@ -185,7 +185,8 @@ function resetStoreVM (store, state, hot) {
 }
 </pre>
 
-关于为什么要把state传给vue的实例里面去，我的理解是要借助vm.$watch方法，监听数据的改变，然后做一些操作
+**2017-8-28 update**
+关于为什么要把state传到vue的实例里面，我的理解是利用vue封装好的defineProperty+pub/sub的类，监听数据的改变，触发对应的watchers。并且页面中获取state值的方法都是直接或者间接从store._vm._data.$$state.state 这种方式获取的, 然后当数据更改的时候就能触发对应字段的set方法，然后通知各个watcher
 
 2).在动态计算属性里面配置
 
